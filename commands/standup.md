@@ -1,7 +1,6 @@
 ---
 description: Draft my daily standup (DSU) in my speakable first-person format
 argument-hint: [optional extra items to include, e.g. "mention the pilot prep call"]
-disable-model-invocation: true
 ---
 
 # Draft my DSU
@@ -18,7 +17,7 @@ If there are any items that need further discussion, those should be added to a 
 2. Then fill gaps from GitHub and git. Run these (skip any that fail):
 
 ```bash
-gh search prs --involves @me --updated ">=$(date -v-3d +%F 2>/dev/null || date -d '3 days ago' +%F)" --limit 20
+gh search prs --involves @me --updated ">=$(date -v-3d +%F 2>/dev/null || date -d '3 days ago' +%F)" --limit 20 --json repository,number,title,url,state,author,updatedAt
 ```
 
 ```bash
@@ -52,7 +51,8 @@ Output exactly this shape, inside one fenced markdown block, with nothing after 
 
 - First person, contractions, spoken register: "I fixed", "I verified", "I'll work to get", "and I'll continue chasing", "I cut a PR".
 - 2-4 top-level bullets per section; nested sub-bullets carry the detail. Every line must be speakable in one breath.
-- Reference PRs as `repo#123` in backticks (e.g. `auth0#1960`). Never raw URLs — I can't read a URL out loud.
+- Link every PR and Jira ticket I mention, with its short key as the link text: PRs as `[repo#123](<PR url>)` using the `url` from the `gh` results, tickets as `[SSS-906](https://guild-education.atlassian.net/browse/SSS-906)`. I read the link text out loud, so never put a bare URL in the update.
+- When a PR belongs to a ticket (the key is in its title, branch name or commits), name both: "I'll work to get [graphql-gateway#185](https://github.com/GuildEducationInc/graphql-gateway/pull/185) for [SSS-906](https://guild-education.atlassian.net/browse/SSS-906) reviewed and merged". Never guess a ticket key; if a PR has none, link just the PR.
 - Fold blockers into "Today" as an action I'm taking ("I'll continue chasing an approval from identity on ..."). Only add a `## Blockers` section if something is truly stuck with no action available to me.
 - Lead with outcomes; drop process noise (reruns, tooling detours, dead ends) unless it changed the outcome or the team needs to know.
 - No emojis, no jargon I wouldn't say out loud.
@@ -62,17 +62,17 @@ Output exactly this shape, inside one fenced markdown block, with nothing after 
 ```markdown
 ## Yesterday
 
-- I identified and fixed the root cause of the grow-dev deploy failures that SSS-459 introduced
+- I identified and fixed the root cause of the grow-dev deploy failures that [SSS-459](https://guild-education.atlassian.net/browse/SSS-459) introduced
   - There were three stacked causes I found:
     - the deploy CLI can't grant scopes to its own client
     - the manual grant had gone to the User-Delegated Access tab, which doesn't apply to M2M tokens
     - and the scope list was missing a couple of scopes which I've now added
   - I verified end-to-end and the import is green, so Guild Employer SSO is now live in the dev environment
   - I documented the whole grant procedure so we'll be ready for staging and prod rollouts
-  - I also reworked PR `auth0#1960` to re-enable the dev import now that it's working
+  - I also reworked [auth0#1960](https://github.com/GuildEducationInc/auth0/pull/1960) to re-enable the dev import now that it's working
 
 ## Today
 
-- I'll work to get `auth0#1960` approved and merged
-- and I'll continue chasing an approval from identity on `auth0-actions#506`
+- I'll work to get [auth0#1960](https://github.com/GuildEducationInc/auth0/pull/1960) approved and merged
+- and I'll continue chasing an approval from identity on [auth0-actions#506](https://github.com/GuildEducationInc/auth0-actions/pull/506)
 ```
